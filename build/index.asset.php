@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('react', 'react-dom', 'wp-polyfill'), 'version' => '5ea0b3c0399b28e926679fa3b0c30b18');
+<?php return array('dependencies' => array('react', 'react-dom', 'wp-polyfill'), 'version' => '129da92dcf190df2176b8927b8428347');
