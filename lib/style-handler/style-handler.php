@@ -48,8 +48,7 @@ if (!class_exists('EbStyleHandler')) {
 			$frontend_js = "dist/index.js";
 			$styleHandler_dependencies = include_once $dir . '/dist/index.asset.php';
 
-			// 
-			$all_dependencies = array_merge($styleHandler_dependencies['dependencies'], array(
+			$all_dependencies = array(
 				'lodash',
 				'wp-i18n',
 				'wp-element',
@@ -59,37 +58,33 @@ if (!class_exists('EbStyleHandler')) {
 				'wp-blocks',
 				'wp-editor',
 				'wp-block-editor'
-			));
+			);
+
+			if (is_array($styleHandler_dependencies) && array_key_exists('dependencies', $styleHandler_dependencies)) {
+				$all_dependencies = array_merge($all_dependencies, $styleHandler_dependencies['dependencies']);
+			}
+			$editor_type = 'edit-post';
 
 			if ($hook == 'post-new.php' || $hook == 'post.php') {
 				$all_dependencies[] = "wp-edit-post";
-				wp_enqueue_script(
-					'essential-blocks-edit-post',
-					plugins_url($frontend_js, __FILE__),
-					// $styleHandler_dependencies['dependencies'],
-					$all_dependencies,
-					$styleHandler_dependencies['version'],
-					true
-				);
-				wp_localize_script('essential-blocks-edit-post', 'eb_style_handler', [
-					'sth_nonce' => wp_create_nonce('eb_style_handler_nonce'),
-					'editor_type' => 'edit-post'
-				]);
-			} elseif ($hook == 'site-editor.php') {
-				$all_dependencies[] = "wp-edit-site";
-				wp_enqueue_script(
-					'essential-blocks-edit-post',
-					plugins_url($frontend_js, __FILE__),
-					// $styleHandler_dependencies['dependencies'],
-					$all_dependencies,
-					$styleHandler_dependencies['version'],
-					true
-				);
-				wp_localize_script('essential-blocks-edit-post', 'eb_style_handler', [
-					'sth_nonce' => wp_create_nonce('eb_style_handler_nonce'),
-					'editor_type' => 'edit-site'
-				]);
 			}
+
+			if ($hook == 'site-editor.php' || $hook == 'appearance_page_gutenberg-edit-site') {
+				$all_dependencies[] = "wp-edit-site";
+				$editor_type = 'edit-site';
+			}
+
+			wp_enqueue_script(
+				'essential-blocks-edit-post',
+				plugins_url($frontend_js, __FILE__),
+				$all_dependencies,
+				$styleHandler_dependencies['version'],
+				true
+			);
+			wp_localize_script('essential-blocks-edit-post', 'eb_style_handler', [
+				'sth_nonce' => wp_create_nonce('eb_style_handler_nonce'),
+				'editor_type' => $editor_type
+			]);
 		}
 
 		/**
@@ -217,6 +212,9 @@ if (!class_exists('EbStyleHandler')) {
 								$css .= ' @media(max-width: 767px){';
 								$css .= preg_replace('/\s+/', ' ', $style);
 								$css .= '}';
+								break;
+							case "custom_css":
+								$css .= preg_replace('/\s+/', ' ', $style);
 								break;
 						}
 					}
