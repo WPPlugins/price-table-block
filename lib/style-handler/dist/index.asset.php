@@ -1,1 +1,0 @@
-<?php return array('dependencies' => array('lodash', 'wp-blocks', 'wp-data'), 'version' => 'd3a9634d8c286974f59c0033a18b3234');
